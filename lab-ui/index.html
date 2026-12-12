@@ -204,15 +204,15 @@
       });
 
       $('runs-list').innerHTML = (data.runs || []).length
-        ? data.runs.map((r) => \`
+        ? data.runs.map((r) => `
             <div class="list-item">
               <div>
-                <div class="mono" style="font-weight:600">\${r.id} · \${r.suiteLabel}</div>
-                <div class="muted">\${new Date(r.executedAt).toLocaleString('pt-BR')} · \${r.durationMs}ms · \${r.logPath}</div>
+                <div class="mono" style="font-weight:600">${r.id} · ${r.suiteLabel}</div>
+                <div class="muted">${new Date(r.executedAt).toLocaleString('pt-BR')} · ${r.durationMs}ms · ${r.logPath}</div>
               </div>
-              <span class="pill \${r.status}">\${r.status.toUpperCase()}</span>
+              <span class="pill ${r.status}">${r.status.toUpperCase()}</span>
             </div>
-          \`).join('')
+          `).join('')
         : '<div class="pad muted">Nenhuma execução registrada ainda.</div>';
     }
 
