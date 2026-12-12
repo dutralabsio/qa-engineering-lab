@@ -8,3 +8,5 @@ cypress/screenshots/
 dist/
 *.tmp
 .DS_Store
+pages-dist/
+evidence-vault/playwright-report/
