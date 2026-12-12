@@ -34,6 +34,10 @@ const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").
 
 const rowsHtml = runs.slice(0, 12).map((r) => `<tr><td><code>${esc(r.id)}</code></td><td>${esc(r.suiteLabel)}</td><td><span class="tag ${r.status === "passed" ? "ok" : "err"}">${esc(String(r.status).toUpperCase())}</span></td><td>${Number(r.durationMs || 0)} ms</td></tr>`).join("");
 const rcaHtml = rcas.slice(0, 6).map((c) => `<div class="subcard"><div class="row"><strong>${esc(c.id)} · ${esc(c.title)}</strong><span class="tag warn">${esc(c.severity)}</span></div><p class="muted"><strong>Causa Raiz:</strong> ${esc(c.rootCause || "Documentado no Evidence Vault")}</p><p class="muted"><strong>Prevenção (Shift-Left):</strong> ${esc(c.correctiveAction || "Regressão automatizada na CI")}</p></div>`).join("");
+const pwButtonHtml = hasPwReport ? `<a class="btn" href="./playwright-report/index.html">↗ Playwright HTML Report</a>` : "";
+const repoLinkHtml = `<a class="btn ghost" href="https://github.com/dutralabsio/qa-engineering-lab" target="_blank" rel="noreferrer">↗ Repositório GitHub</a>`;
+const runsBlockHtml = rowsHtml ? `<table><thead><tr><th>Run ID</th><th>Suíte</th><th>Status</th><th>Duração</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : `<p class="muted">Execuções registradas na esteira e no cofre local.</p>`;
+const rcaBlockHtml = rcaHtml || `<p class="muted">Registros de RCA armazenados em evidence-vault/reports/.</p>`;
 
 const html = `<!doctype html>
 <html lang="pt-BR">
@@ -77,8 +81,8 @@ const html = `<!doctype html>
           <p class="muted">Arquitetura local controlada para automação Web &amp; Mobile, APIs RESTful, BDD/Gherkin, Shift-Left, Chaos Testing, RCA e AI-First QA — sem vínculo com produção.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          ${hasPwReport ? "<a class=\\"btn\\" href=\\"./playwright-report/index.html\\">↗ Playwright HTML Report</a>" : ""}
-          <a class="btn ghost" href="https://github.com/dutralabsio/qa-engineering-lab" target="_blank" rel="noreferrer">↗ Repositório GitHub</a>
+          ${pwButtonHtml}
+          ${repoLinkHtml}
         </div>
       </div>
       <div class="badges">
@@ -111,11 +115,11 @@ const html = `<!doctype html>
     </div>
     <div class="card">
       <h2 style="margin:0;font-size:16px">Histórico Sanitizado de Execuções</h2>
-      ${rowsHtml ? `<table><thead><tr><th>Run ID</th><th>Suíte</th><th>Status</th><th>Duração</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : "<p class=\\"muted\\">Execuções registradas na esteira e no cofre local.</p>"}
+      ${runsBlockHtml}
     </div>
     <div class="card">
       <h2 style="margin:0;font-size:16px">Root Cause Analysis (RCA) &amp; Sessões Exploratórias</h2>
-      ${rcaHtml || "<p class=\\"muted\\">Registros de RCA armazenados em evidence-vault/reports/.</p>"}
+      ${rcaBlockHtml}
     </div>
   </div>
 </body>
