@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QA Engineering Lab · Local Control Plane</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg:#09090b; --surface:#111114; --input:#16161a; --border:#27272a; --text:#fafafa; --muted:#a1a1aa;
+      --term:#050507; --shadow: 0 1px 2px rgba(0,0,0,.45);
+    }
+    :root[data-theme="light"] {
+      --bg:#f8fafc; --surface:#ffffff; --input:#f8fafc; --border:#e2e8f0; --text:#0f172a; --muted:#64748b;
+      --term:#0f172a; --shadow: 0 1px 3px rgba(15,23,42,.06);
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:ui-sans-serif,system-ui,-apple-system,sans-serif; padding:20px; }
+    .container { max-width:1220px; margin:0 auto; display:grid; gap:16px; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
+    .hdr { padding:18px 22px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:14px; }
+    .crumb { display:flex; align-items:center; gap:8px; font-size:13px; }
+    .dot { width:8px; height:8px; border-radius:99px; background:#06b6d4; display:inline-block; }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .btn {
+      height:36px; padding:0 12px; border-radius:8px; border:1px solid var(--border); background:var(--input);
+      color:var(--text); font-family:ui-monospace,monospace; font-size:12px; font-weight:600;
+      display:inline-flex; align-items:center; gap:7px; cursor:pointer; transition:.15s;
+    }
+    .btn:hover { border-color:#06b6d4; }
+    .btn.c-cyan { border-color:rgba(6,182,212,.55); }
+    .btn.c-violet { border-color:rgba(139,92,246,.55); }
+    .btn.c-amber { border-color:rgba(245,158,11,.55); }
+    .btn.c-emerald { border-color:rgba(16,185,129,.55); }
+    .btn.c-rose { border-color:rgba(244,63,94,.55); }
+    .btn.active { background:rgba(6,182,212,.12); border-color:#06b6d4; }
+    .grid-2 { display:grid; grid-template-columns: 1.35fr 1fr; gap:16px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns:1fr; } }
+    .pad { padding:18px 22px; }
+    .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+    @media (max-width: 720px) { .kpis { grid-template-columns:repeat(2, 1fr); } }
+    .kpi { border:1px solid var(--border); background:var(--input); border-radius:10px; padding:12px 14px; }
+    .kpi .lbl { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+    .kpi .val { font-size:22px; font-weight:700; margin-top:4px; }
+    .terminal {
+      background:var(--term); color:#e2e8f0; border:1px solid var(--border); border-radius:10px;
+      padding:14px; font-family:ui-monospace,monospace; font-size:12px; line-height:1.55;
+      height:290px; overflow:auto; white-space:pre-wrap;
+    }
+    .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:1px solid var(--border); border-radius:9px; background:var(--input); margin-bottom:8px; }
+    .muted { color:var(--muted); font-size:12px; }
+    .field { display:grid; gap:5px; margin-bottom:10px; }
+    .field label { font-size:11.5px; font-weight:600; color:var(--muted); }
+    input, textarea, select {
+      width:100%; border-radius:8px; border:1px solid var(--border); background:var(--input); color:var(--text);
+      padding:8px 10px; font-size:12.5px; font-family:inherit;
+    }
+    textarea { min-height:64px; resize:vertical; }
+    .list-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-bottom:1px solid var(--border); font-size:12.5px; }
+    .pill { font-family:ui-monospace,monospace; font-size:11px; padding:3px 7px; border-radius:6px; border:1px solid var(--border); }
+    .pill.passed { border-color:#10b981; color:#10b981; }
+    .pill.failed { border-color:#f43f5e; color:#f43f5e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="panel">
+      <div class="hdr">
+        <div>
+          <div class="crumb">
+            <span class="dot"></span>
+            <strong class="mono" style="letter-spacing:.1em">QA LAB</strong>
+            <span class="muted">/</span>
+            <span class="muted">Engenharia de Qualidade Local Controlada</span>
+            <span class="muted">/</span>
+            <strong>Control Plane</strong>
+          </div>
+          <div class="chips">
+            <button class="btn c-cyan" onclick="runSuite('smoke')">▶ Smoke & Regras</button>
+            <button class="btn c-violet" onclick="runSuite('contract')">▶ API & Contratos</button>
+            <button class="btn c-emerald" onclick="exportPortfolio()">⬇ Exportar Evidências</button>
+            <a class="btn" href="http://127.0.0.1:4101" target="_blank" style="text-decoration:none">↗ Abrir Sandbox Web</a>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span id="sb-pill" class="btn mono">Sandbox: verificando...</span>
+          <button class="btn" onclick="toggleTheme()">◐ Tema</button>
+        </div>
+      </div>
+
+      <div class="pad">
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">Execuções</div><div class="val mono" id="k-total">0</div></div>
+          <div class="kpi"><div class="lbl">Pass Rate</div><div class="val mono" id="k-rate">0%</div></div>
+          <div class="kpi"><div class="lbl">Duração Média</div><div class="val mono" id="k-dur">0 ms</div></div>
+          <div class="kpi"><div class="lbl">RCAs Documentados</div><div class="val mono" id="k-rca">0</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="hdr" style="padding:14px 18px">
+          <strong class="mono" style="font-size:12.5px">CONSOLE DE EXECUÇÃO EM TEMPO REAL (SSE · SANITIZADO)</strong>
+          <button class="btn" style="height:28px;font-size:11px" onclick="clearLog()">Limpar</button>
+        </div>
+        <div class="pad">
+          <div id="terminal" class="terminal">Pronto. Selecione uma suíte no topo para iniciar a validação controlada em localhost...</div>
+          <div id="export-feedback" class="muted" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="hdr" style="padding:14px 18px">
+          <strong class="mono" style="font-size:12.5px">CHAOS MODE · INJETOR DE BUGS (PARA TESTAR RCA)</strong>
+          <button class="btn c-rose" style="height:28px;font-size:11px" onclick="resetSandbox()">Resetar Sandbox</button>
+        </div>
+        <div class="pad">
+          <div class="toggle-row">
+            <div><strong>Pricing Drift (+R$ 50)</strong><div class="muted">Quebra regra de desconto QA10 em POST /api/orders</div></div>
+            <input type="checkbox" style="width:auto" id="ch-pricingDrift" onchange="toggleChaos('pricingDrift', this.checked)" />
+          </div>
+          <div class="toggle-row">
+            <div><strong>Contract Break (Schema JSON)</strong><div class="muted">Omite campo obrigatório "total" e muda tipo do ID</div></div>
+            <input type="checkbox" style="width:auto" id="ch-contractBreak" onchange="toggleChaos('contractBreak', this.checked)" />
+          </div>
+          <div class="toggle-row">
+            <div><strong>Slow API (Latência 1800ms)</strong><div class="muted">Estoura SLA de 1200ms em GET /api/products</div></div>
+            <input type="checkbox" style="width:auto" id="ch-slowApi" onchange="toggleChaos('slowApi', this.checked)" />
+          </div>
+          <div class="toggle-row">
+            <div><strong>Auth Flake (HTTP 500)</strong><div class="muted">Simula queda no serviço de autenticação</div></div>
+            <input type="checkbox" style="width:auto" id="ch-authFlake" onchange="toggleChaos('authFlake', this.checked)" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="hdr" style="padding:14px 18px">
+          <strong class="mono" style="font-size:12.5px">BANCADA MANUAL / EXPLORATÓRIA + GERADOR DE RCA</strong>
+        </div>
+        <div class="pad">
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px">
+            <div class="field"><label>Título do Cenário / Defeito</label><input id="r-title" placeholder="Ex: Desconto QA10 incorreto no checkout" /></div>
+            <div class="field"><label>Tipo</label><select id="r-type"><option>Exploratório</option><option>Funcional</option><option>Regressivo</option><option>Integração</option></select></div>
+            <div class="field"><label>Severidade</label><select id="r-sev"><option>Crítica</option><option selected>Alta</option><option>Média</option><option>Baixa</option></select></div>
+          </div>
+          <div class="field"><label>Passos Executados</label><textarea id="r-steps" placeholder="1. Autenticar com qa.pleno@lab.local&#10;2. Criar pedido PRD-01 com cupom QA10..."></textarea></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="field"><label>Esperado</label><textarea id="r-exp" placeholder="Total final de R$ 1.620,00 (10% off)"></textarea></div>
+            <div class="field"><label>Obtido (Evidência)</label><textarea id="r-act" placeholder="API retornou R$ 1.670,00 (+R$ 50 indevido)"></textarea></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="field"><label>Root Cause Analysis (5 Porquês)</label><textarea id="r-rca" placeholder="Flag pricingDrift somando taxa fixa após o desconto..."></textarea></div>
+            <div class="field"><label>Ação Preventiva (Shift-Left)</label><textarea id="r-fix" placeholder="Adicionar teste regressivo de contrato e cálculo no CI"></textarea></div>
+          </div>
+          <button class="btn c-amber" onclick="saveRca()">Salvar Evidência & Gerar RCA (.md + .json)</button>
+          <span id="rca-msg" class="muted" style="margin-left:10px"></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="hdr" style="padding:14px 18px">
+          <strong class="mono" style="font-size:12.5px">HISTÓRICO AUDITÁVEL (EVIDENCE VAULT)</strong>
+        </div>
+        <div id="runs-list" style="max-height:390px;overflow:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
+
+    function clearLog() { $('terminal').textContent = ''; }
+    function appendLog(line) {
+      const t = $('terminal');
+      t.textContent += (t.textContent ? '\n' : '') + line;
+      t.scrollTop = t.scrollHeight;
+    }
+
+    async function refreshOverview() {
+      const res = await fetch('/api/overview');
+      const data = await res.json();
+      const ok = Boolean(data.sandbox?.ok);
+      $('sb-pill').textContent = ok ? '● Sandbox: ONLINE (4101)' : '● Sandbox: OFFLINE';
+      $('sb-pill').style.borderColor = ok ? '#10b981' : '#f43f5e';
+
+      $('k-total').textContent = data.metrics.totalRuns;
+      $('k-rate').textContent = data.metrics.passRate + '%';
+      $('k-dur').textContent = data.metrics.avgDurationMs + ' ms';
+      $('k-rca').textContent = data.metrics.rcaCount;
+
+      const ch = data.sandbox?.chaos || {};
+      ['pricingDrift','contractBreak','slowApi','authFlake'].forEach((k) => {
+        const el = $('ch-' + k);
+        if (el) el.checked = Boolean(ch[k]);
+      });
+
+      $('runs-list').innerHTML = (data.runs || []).length
+        ? data.runs.map((r) => \`
+            <div class="list-item">
+              <div>
+                <div class="mono" style="font-weight:600">\${r.id} · \${r.suiteLabel}</div>
+                <div class="muted">\${new Date(r.executedAt).toLocaleString('pt-BR')} · \${r.durationMs}ms · \${r.logPath}</div>
+              </div>
+              <span class="pill \${r.status}">\${r.status.toUpperCase()}</span>
+            </div>
+          \`).join('')
+        : '<div class="pad muted">Nenhuma execução registrada ainda.</div>';
+    }
+
+    function runSuite(id) {
+      clearLog();
+      appendLog('[UI] Conectando stream SSE para suíte: ' + id + '...');
+      const es = new EventSource('/api/run/' + id);
+      es.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        appendLog('[' + msg.stream + '] ' + msg.text);
+      };
+      es.addEventListener('done', (ev) => {
+        const rec = JSON.parse(ev.data);
+        appendLog('\n=== FINALIZADO: ' + rec.status.toUpperCase() + ' (' + rec.durationMs + 'ms) · Log salvo em ' + rec.logPath + ' ===');
+        es.close();
+        refreshOverview();
+      });
+      es.onerror = () => { es.close(); };
+    }
+
+    async function toggleChaos(key, val) {
+      await fetch('/api/chaos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [key]: val })
+      });
+      refreshOverview();
+    }
+
+    async function resetSandbox() {
+      await fetch('/api/sandbox/reset', { method: 'POST' });
+      appendLog('[SYS] Sandbox restaurado ao estado limpo.');
+      refreshOverview();
+    }
+
+    async function saveRca() {
+      const res = await fetch('/api/manual-rca', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: $('r-title').value,
+          type: $('r-type').value,
+          severity: $('r-sev').value,
+          outcome: 'Fail',
+          steps: $('r-steps').value,
+          expected: $('r-exp').value,
+          actual: $('r-act').value,
+          rootCause: $('r-rca').value,
+          correctiveAction: $('r-fix').value
+        })
+      });
+      const data = await res.json();
+      $('rca-msg').textContent = data.ok ? ('Salvo em ' + data.mdRelPath) : 'Erro ao salvar';
+      refreshOverview();
+    }
+
+    async function exportPortfolio() {
+      const res = await fetch('/api/export-portfolio', { method: 'POST' });
+      const data = await res.json();
+      $('export-feedback').textContent = data.ok
+        ? 'Pacote auditável exportado: ' + data.outRel + ' + evidence-vault/metrics.json'
+        : 'Falha ao exportar';
+    }
+
+    refreshOverview();
+  </script>
+</body>
+</html>

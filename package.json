@@ -1,0 +1,17 @@
+{
+  "name": "qa-engineering-lab",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Isolated QA Engineering Lab (Web, Mobile, API, BDD, Exploratory, RCA & AI-First) for local validation and auditable public portfolio.",
+  "scripts": {
+    "dev": "node scripts/start-lab.mjs",
+    "sandbox": "node sandbox-app/server.mjs",
+    "lab": "node lab-ui/server.mjs",
+    "test:smoke": "node --test tests/smoke/baseline.test.mjs",
+    "test:api:contract": "node --test tests/smoke/contract.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}

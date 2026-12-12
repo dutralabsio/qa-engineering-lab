@@ -1,0 +1,280 @@
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { assertLocalSafeUrl, sanitizeEvidenceText } from "../security/urlGuard.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const VAULT = path.join(ROOT, "evidence-vault");
+const RUNS_FILE = path.join(VAULT, "runs.json");
+const RCA_FILE = path.join(VAULT, "rca-reports.json");
+
+const PORT = Number(process.env.LAB_PORT || 4100);
+const SANDBOX_URL = assertLocalSafeUrl(process.env.SANDBOX_URL || "http://127.0.0.1:4101").replace(/\/$/, "");
+
+const SUITES = {
+  smoke: {
+    id: "smoke",
+    label: "Smoke & Regras de Negócio",
+    args: ["--test", "tests/smoke/baseline.test.mjs"]
+  },
+  contract: {
+    id: "contract",
+    label: "API REST & Contratos (SLA)",
+    args: ["--test", "tests/smoke/contract.test.mjs"]
+  }
+};
+
+function readJsonArray(filePath) {
+  try {
+    if (!fs.existsSync(filePath)) return [];
+    const parsed = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeJson(filePath, data) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf8");
+}
+
+function sendJson(res, status, data) {
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  res.end(JSON.stringify(data));
+}
+
+async function readBody(req) {
+  const chunks = [];
+  for await (const c of req) chunks.push(c);
+  const raw = Buffer.concat(chunks).toString("utf8");
+  return raw ? JSON.parse(raw) : {};
+}
+
+function buildMetrics(runs, rcas) {
+  const totalRuns = runs.length;
+  const passedRuns = runs.filter((r) => r.status === "passed").length;
+  const avgDurationMs = totalRuns
+    ? Math.round(runs.reduce((acc, r) => acc + Number(r.durationMs || 0), 0) / totalRuns)
+    : 0;
+  return {
+    totalRuns,
+    passedRuns,
+    failedRuns: totalRuns - passedRuns,
+    passRate: totalRuns ? Math.round((passedRuns / totalRuns) * 100) : 0,
+    avgDurationMs,
+    rcaCount: rcas.length,
+    updatedAt: new Date().toISOString()
+  };
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url || "/", `http://127.0.0.1:${PORT}`);
+  const p = url.pathname;
+
+  if (req.method === "GET" && p === "/") {
+    const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    return res.end(html);
+  }
+
+  if (req.method === "GET" && p === "/api/overview") {
+    let sandbox = { ok: false, chaos: {} };
+    try {
+      const r = await fetch(`${SANDBOX_URL}/api/health`);
+      if (r.ok) sandbox = await r.json();
+    } catch {
+      sandbox = { ok: false, chaos: {} };
+    }
+    const runs = readJsonArray(RUNS_FILE);
+    const rcas = readJsonArray(RCA_FILE);
+    return sendJson(res, 200, {
+      ok: true,
+      sandboxUrl: SANDBOX_URL,
+      sandbox,
+      metrics: buildMetrics(runs, rcas),
+      runs: runs.slice(0, 20),
+      rcas: rcas.slice(0, 20)
+    });
+  }
+
+  if (req.method === "POST" && p === "/api/chaos") {
+    const body = await readBody(req);
+    const r = await fetch(`${SANDBOX_URL}/api/chaos`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    return sendJson(res, r.status, await r.json());
+  }
+
+  if (req.method === "POST" && p === "/api/sandbox/reset") {
+    const r = await fetch(`${SANDBOX_URL}/api/reset`, { method: "POST" });
+    return sendJson(res, r.status, await r.json());
+  }
+
+  const runMatch = p.match(/^\/api\/run\/([a-z0-9-]+)$/i);
+  if (req.method === "GET" && runMatch) {
+    const suite = SUITES[runMatch[1]];
+    if (!suite) return sendJson(res, 404, { ok: false, error: "Suíte não encontrada" });
+
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive"
+    });
+
+    const runId = `RUN-${Date.now()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+    const startedAt = Date.now();
+    const lines = [];
+
+    const pushLine = (stream, text) => {
+      const clean = sanitizeEvidenceText(text);
+      lines.push(`[${stream}] ${clean}`);
+      res.write(`data: ${JSON.stringify({ type: "log", stream, text: clean })}\n\n`);
+    };
+
+    pushLine("SYS", `Iniciando ${suite.label} (${runId}) contra ${SANDBOX_URL}`);
+
+    const child = spawn(process.execPath, suite.args, {
+      cwd: ROOT,
+      env: { ...process.env, SANDBOX_URL }
+    });
+
+    child.stdout.on("data", (buf) => {
+      for (const line of buf.toString("utf8").split(/\r?\n/)) {
+        if (line.trim()) pushLine("OUT", line);
+      }
+    });
+    child.stderr.on("data", (buf) => {
+      for (const line of buf.toString("utf8").split(/\r?\n/)) {
+        if (line.trim()) pushLine("ERR", line);
+      }
+    });
+
+    child.on("close", (code) => {
+      const durationMs = Date.now() - startedAt;
+      const status = code === 0 ? "passed" : "failed";
+      const logRelPath = `evidence-vault/logs/${runId}.log`;
+      fs.mkdirSync(path.join(VAULT, "logs"), { recursive: true });
+      fs.writeFileSync(path.join(ROOT, logRelPath), lines.join("\n") + "\n", "utf8");
+
+      const runs = readJsonArray(RUNS_FILE);
+      const record = {
+        id: runId,
+        suiteId: suite.id,
+        suiteLabel: suite.label,
+        status,
+        exitCode: code,
+        durationMs,
+        logPath: logRelPath,
+        executedAt: new Date().toISOString()
+      };
+      runs.unshift(record);
+      writeJson(RUNS_FILE, runs.slice(0, 100));
+
+      res.write(`event: done\ndata: ${JSON.stringify(record)}\n\n`);
+      res.end();
+    });
+    return;
+  }
+
+  if (req.method === "POST" && p === "/api/manual-rca") {
+    const body = await readBody(req);
+    const id = `RCA-${Date.now().toString().slice(-6)}`;
+    const record = {
+      id,
+      title: sanitizeEvidenceText(body.title || "Sessão Exploratória Sem Título"),
+      type: sanitizeEvidenceText(body.type || "Exploratório"),
+      severity: sanitizeEvidenceText(body.severity || "Alta"),
+      outcome: sanitizeEvidenceText(body.outcome || "Fail"),
+      steps: sanitizeEvidenceText(body.steps || ""),
+      expected: sanitizeEvidenceText(body.expected || ""),
+      actual: sanitizeEvidenceText(body.actual || ""),
+      rootCause: sanitizeEvidenceText(body.rootCause || ""),
+      correctiveAction: sanitizeEvidenceText(body.correctiveAction || ""),
+      createdAt: new Date().toISOString()
+    };
+
+    const rcas = readJsonArray(RCA_FILE);
+    rcas.unshift(record);
+    writeJson(RCA_FILE, rcas);
+
+    const md = [
+      `# ${record.id} — ${record.title}`,
+      ``,
+      `- **Tipo:** ${record.type}`,
+      `- **Severidade:** ${record.severity}`,
+      `- **Resultado:** ${record.outcome}`,
+      `- **Data (UTC):** ${record.createdAt}`,
+      ``,
+      `## Passos de Reprodução`,
+      record.steps || "_Não informado_",
+      ``,
+      `## Comportamento Esperado`,
+      record.expected || "_Não informado_",
+      ``,
+      `## Comportamento Obtido (Evidência)`,
+      record.actual || "_Não informado_",
+      ``,
+      `## Root Cause Analysis (RCA)`,
+      record.rootCause || "_Em investigação_",
+      ``,
+      `## Ação Corretiva / Prevenção (Shift-Left)`,
+      record.correctiveAction || "_A definir_"
+    ].join("\n");
+
+    fs.mkdirSync(path.join(VAULT, "reports"), { recursive: true });
+    const mdRelPath = `evidence-vault/reports/${id}.md`;
+    fs.writeFileSync(path.join(ROOT, mdRelPath), md, "utf8");
+
+    return sendJson(res, 201, { ok: true, record, mdRelPath });
+  }
+
+  if (req.method === "POST" && p === "/api/export-portfolio") {
+    const runs = readJsonArray(RUNS_FILE);
+    const rcas = readJsonArray(RCA_FILE);
+    const metrics = buildMetrics(runs, rcas);
+
+    writeJson(path.join(VAULT, "metrics.json"), metrics);
+
+    const summaryMd = [
+      `# QA Engineering Lab — Relatório Auditável de Evidências`,
+      ``,
+      `> Gerado automaticamente em modo local controlado (dados sanitizados, zero vínculo com produção).`,
+      ``,
+      `## Indicadores de Qualidade`,
+      `| Métrica | Valor |`,
+      `| :--- | :--- |`,
+      `| Execuções Registradas | ${metrics.totalRuns} |`,
+      `| Taxa de Aprovação (Pass Rate) | ${metrics.passRate}% |`,
+      `| Execuções Aprovadas / Falhas | ${metrics.passedRuns} / ${metrics.failedRuns} |`,
+      `| Duração Média | ${metrics.avgDurationMs} ms |`,
+      `| RCAs & Sessões Exploratórias Documentadas | ${metrics.rcaCount} |`,
+      ``,
+      `## Últimas Execuções Automatizadas`,
+      ...runs.slice(0, 10).map(
+        (r) => `- **${r.id}** · ${r.suiteLabel} · \`${r.status.toUpperCase()}\` · ${r.durationMs}ms · Log: \`${r.logPath}\``
+      ),
+      ``,
+      `## Relatórios de Causa Raiz (RCA) & Exploratórios`,
+      ...(rcas.length
+        ? rcas.slice(0, 10).map((c) => `- **${c.id}** (${c.severity} · ${c.outcome}) — ${c.title}`)
+        : ["- _Nenhum RCA registrado até o momento._"])
+    ].join("\n");
+
+    const outRel = "evidence-vault/PORTFOLIO_SUMMARY.md";
+    fs.writeFileSync(path.join(ROOT, outRel), summaryMd, "utf8");
+    return sendJson(res, 200, { ok: true, outRel, metrics });
+  }
+
+  return sendJson(res, 404, { ok: false, error: "Rota não encontrada" });
+});
+
+server.listen(PORT, "127.0.0.1", () => {
+  console.log(`[QA-LAB] Painel Local ativo em http://127.0.0.1:${PORT}`);
+});
