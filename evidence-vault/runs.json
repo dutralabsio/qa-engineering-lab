@@ -1,5 +1,35 @@
 [
   {
+    "id": "RUN-1797041153958-0C04",
+    "suiteId": "newman",
+    "suiteLabel": "Postman / Newman",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 6921,
+    "logPath": "evidence-vault/logs/RUN-1797041153958-0C04.log",
+    "executedAt": "2026-12-12T02:06:00.885Z"
+  },
+  {
+    "id": "RUN-1797041142035-DDAC",
+    "suiteId": "supertest",
+    "suiteLabel": "API Supertest + Zod",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 5158,
+    "logPath": "evidence-vault/logs/RUN-1797041142035-DDAC.log",
+    "executedAt": "2026-12-12T02:05:47.196Z"
+  },
+  {
+    "id": "RUN-1797041137022-5135",
+    "suiteId": "smoke",
+    "suiteLabel": "Smoke & Regras",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 1376,
+    "logPath": "evidence-vault/logs/RUN-1797041137022-5135.log",
+    "executedAt": "2026-12-12T02:05:38.402Z"
+  },
+  {
     "id": "RUN-1797039607946-5CDD",
     "suiteId": "cypress",
     "suiteLabel": "Cypress E2E",

@@ -1,4 +1,5 @@
 const ALLOWED_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
+const ANSI_REGEX = /\u001b\[[0-9;]*[A-Za-z]/g;
 
 export function assertLocalSafeUrl(rawUrl) {
   let parsed;
@@ -20,6 +21,7 @@ export function assertLocalSafeUrl(rawUrl) {
 
 export function sanitizeEvidenceText(input) {
   return String(input ?? "")
+    .replace(ANSI_REGEX, "")
     .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [REDACTED_TOKEN]")
     .replace(/(api[_-]?key|secret|password|token)\s*[:=]\s*["']?[^\s"',}]+/gi, "$1=[REDACTED]")
     .replace(/https?:\/\/(?!localhost|127\.0\.0\.1)[^\s"'<>]+/gi, "[REDACTED_EXTERNAL_URL]");

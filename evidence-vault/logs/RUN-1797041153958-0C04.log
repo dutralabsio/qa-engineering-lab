@@ -1,0 +1,40 @@
+[SYS] Iniciando Postman / Newman (RUN-1797041153958-0C04) contra http://127.0.0.1:4101
+[OUT] > qa-engineering-lab@1.1.0 test:api:newman
+[OUT] > npx newman run tests/api/postman/pulsecommerce.postman_collection.json --env-var baseUrl=http://127.0.0.1:4101
+[ERR] (node:16812) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+[ERR] (Use `node --trace-deprecation ...` to show where the warning was created)
+[OUT] newman
+[OUT] PulseCommerce QA Sandbox · REST Collection
+[OUT] → 01 - Healthcheck
+[OUT]   GET http://127.0.0.1:4101/api/health 
+[OUT] [200 OK, 554B, 70ms]
+[OUT]   √  HTTP 200 OK
+[OUT]   √  Ambiente local-sandbox ativo
+[OUT] → 02 - Auth Login
+[OUT]   POST http://127.0.0.1:4101/api/auth/login 
+[OUT] [200 OK, 454B, 8ms]
+[OUT]   √  Login HTTP 200
+[OUT] → 03 - Criar Pedido com Cupão QA10
+[OUT]   POST http://127.0.0.1:4101/api/orders 
+[OUT] [201 Created, 563B, 6ms]
+[OUT]   √  Pedido criado HTTP 201
+[OUT]   √  Desconto 10% aplicado (R$ 585)
+[OUT] ┌─────────────────────────┬──────────────────┬──────────────────┐
+[OUT] │                         │         executed │           failed │
+[OUT] ├─────────────────────────┼──────────────────┼──────────────────┤
+[OUT] │              iterations │                1 │                0 │
+[OUT] ├─────────────────────────┼──────────────────┼──────────────────┤
+[OUT] │                requests │                3 │                0 │
+[OUT] ├─────────────────────────┼──────────────────┼──────────────────┤
+[OUT] │            test-scripts │                3 │                0 │
+[OUT] ├─────────────────────────┼──────────────────┼──────────────────┤
+[OUT] │      prerequest-scripts │                0 │                0 │
+[OUT] ├─────────────────────────┼──────────────────┼──────────────────┤
+[OUT] │              assertions │                5 │                0 │
+[OUT] ├─────────────────────────┴──────────────────┴──────────────────┤
+[OUT] │ total run duration: 395ms                                     │
+[OUT] ├───────────────────────────────────────────────────────────────┤
+[OUT] │ total data received: 564B (approx)                            │
+[OUT] ├───────────────────────────────────────────────────────────────┤
+[OUT] │ average response time: 28ms [min: 6ms, max: 70ms, s.d.: 29ms] │
+[OUT] └───────────────────────────────────────────────────────────────┘
