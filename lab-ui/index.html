@@ -76,10 +76,15 @@
             <strong>Control Plane</strong>
           </div>
           <div class="chips">
-            <button class="btn c-cyan" onclick="runSuite('smoke')">▶ Smoke & Regras</button>
-            <button class="btn c-violet" onclick="runSuite('contract')">▶ API & Contratos</button>
-            <button class="btn c-emerald" onclick="exportPortfolio()">⬇ Exportar Evidências</button>
-            <a class="btn" href="http://127.0.0.1:4101" target="_blank" style="text-decoration:none">↗ Abrir Sandbox Web</a>
+            <button class="btn c-cyan" onclick="runSuite('smoke')">▶ Smoke</button>
+            <button class="btn c-violet" onclick="runSuite('supertest')">▶ API Supertest+Zod</button>
+            <button class="btn c-violet" onclick="runSuite('newman')">▶ Postman/Newman</button>
+            <button class="btn c-amber" onclick="runSuite('bdd')">▶ BDD/Gherkin</button>
+            <button class="btn c-cyan" onclick="runSuite('pwweb')">▶ Playwright Web</button>
+            <button class="btn c-cyan" onclick="runSuite('pwmobile')">▶ Mobile (Pixel 7)</button>
+            <button class="btn c-emerald" onclick="runSuite('cypress')">▶ Cypress E2E</button>
+            <button class="btn c-emerald" onclick="exportPortfolio()">⬇ Exportar</button>
+            <a class="btn" href="http://127.0.0.1:4101" target="_blank" style="text-decoration:none">↗ Sandbox</a>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
@@ -230,7 +235,9 @@
         es.close();
         refreshOverview();
       });
-      es.onerror = () => { es.close(); };
+      let finished = false;
+      es.addEventListener('done', () => { finished = true; });
+      es.onerror = () => { if (!finished) appendLog('[ERR] Conexão SSE interrompida (verifique se o servidor foi reiniciado após atualizar as suítes).'); es.close(); };
     }
 
     async function toggleChaos(key, val) {

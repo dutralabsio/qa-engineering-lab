@@ -16,16 +16,14 @@ const PORT = Number(process.env.LAB_PORT || 4100);
 const SANDBOX_URL = assertLocalSafeUrl(process.env.SANDBOX_URL || "http://127.0.0.1:4101").replace(/\/$/, "");
 
 const SUITES = {
-  smoke: {
-    id: "smoke",
-    label: "Smoke & Regras de Negócio",
-    args: ["--test", "tests/smoke/baseline.test.mjs"]
-  },
-  contract: {
-    id: "contract",
-    label: "API REST & Contratos (SLA)",
-    args: ["--test", "tests/smoke/contract.test.mjs"]
-  }
+  smoke: { id: "smoke", label: "Smoke & Regras", cmd: "npm run test:smoke" },
+  contract: { id: "contract", label: "API Contratos (SLA)", cmd: "npm run test:api:contract" },
+  supertest: { id: "supertest", label: "API Supertest + Zod", cmd: "npm run test:api:supertest" },
+  newman: { id: "newman", label: "Postman / Newman", cmd: "npm run test:api:newman" },
+  bdd: { id: "bdd", label: "BDD / Gherkin", cmd: "npm run test:bdd" },
+  pwweb: { id: "pwweb", label: "Playwright Web (POM)", cmd: "npm run test:pw:web" },
+  pwmobile: { id: "pwmobile", label: "Playwright Mobile (Pixel 7)", cmd: "npm run test:pw:mobile" },
+  cypress: { id: "cypress", label: "Cypress E2E", cmd: "npm run test:cypress" }
 };
 
 function readJsonArray(filePath) {
@@ -140,8 +138,9 @@ const server = http.createServer(async (req, res) => {
 
     pushLine("SYS", `Iniciando ${suite.label} (${runId}) contra ${SANDBOX_URL}`);
 
-    const child = spawn(process.execPath, suite.args, {
+    const child = spawn(suite.cmd, {
       cwd: ROOT,
+      shell: true,
       env: { ...process.env, SANDBOX_URL }
     });
 

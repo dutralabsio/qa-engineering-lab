@@ -1,0 +1,73 @@
+{
+  "info": {
+    "name": "PulseCommerce QA Sandbox · REST Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:4101" },
+    { "key": "authToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - Healthcheck",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('Ambiente local-sandbox ativo', () => pm.expect(pm.response.json().environment).to.eql('local-sandbox'));"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "02 - Auth Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": { "mode": "raw", "raw": "{\"email\":\"qa.pleno@lab.local\",\"password\":\"Qa@2026!\"}" }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Login HTTP 200', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.expect(body.token).to.be.a('string');",
+            "pm.collectionVariables.set('authToken', body.token);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "03 - Criar Pedido com Cupão QA10",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{authToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customerName\":\"Newman CLI Runner\",\"coupon\":\"QA10\",\"items\":[{\"productId\":\"PRD-02\",\"qty\":1}]}"
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Pedido criado HTTP 201', () => pm.response.to.have.status(201));",
+            "const o = pm.response.json();",
+            "pm.test('Desconto 10% aplicado (R$ 585)', () => pm.expect(o.total).to.eql(585));"
+          ]
+        }
+      }]
+    }
+  ]
+}
