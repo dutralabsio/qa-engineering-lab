@@ -15,9 +15,9 @@
     }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--bg); color:var(--text); font-family:ui-sans-serif,system-ui,-apple-system,sans-serif; padding:20px; }
-    .container { max-width:1220px; margin:0 auto; display:grid; gap:16px; }
+    .container { max-width:1240px; margin:0 auto; display:grid; gap:16px; }
     .panel { background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
-    .hdr { padding:18px 22px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:14px; }
+    .hdr { padding:16px 22px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; }
     .crumb { display:flex; align-items:center; gap:8px; font-size:13px; }
     .dot { width:8px; height:8px; border-radius:99px; background:#06b6d4; display:inline-block; }
     .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
@@ -25,7 +25,7 @@
     .btn {
       height:36px; padding:0 12px; border-radius:8px; border:1px solid var(--border); background:var(--input);
       color:var(--text); font-family:ui-monospace,monospace; font-size:12px; font-weight:600;
-      display:inline-flex; align-items:center; gap:7px; cursor:pointer; transition:.15s;
+      display:inline-flex; align-items:center; gap:7px; cursor:pointer; transition:.15s; text-decoration:none;
     }
     .btn:hover { border-color:#06b6d4; }
     .btn.c-cyan { border-color:rgba(6,182,212,.55); }
@@ -33,7 +33,6 @@
     .btn.c-amber { border-color:rgba(245,158,11,.55); }
     .btn.c-emerald { border-color:rgba(16,185,129,.55); }
     .btn.c-rose { border-color:rgba(244,63,94,.55); }
-    .btn.active { background:rgba(6,182,212,.12); border-color:#06b6d4; }
     .grid-2 { display:grid; grid-template-columns: 1.35fr 1fr; gap:16px; }
     @media (max-width: 960px) { .grid-2 { grid-template-columns:1fr; } }
     .pad { padding:18px 22px; }
@@ -56,7 +55,8 @@
       padding:8px 10px; font-size:12.5px; font-family:inherit;
     }
     textarea { min-height:64px; resize:vertical; }
-    .list-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-bottom:1px solid var(--border); font-size:12.5px; }
+    .list-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; border-bottom:1px solid var(--border); font-size:12.5px; cursor:pointer; transition:.12s; }
+    .list-item:hover { background:rgba(6,182,212,.06); }
     .pill { font-family:ui-monospace,monospace; font-size:11px; padding:3px 7px; border-radius:6px; border:1px solid var(--border); }
     .pill.passed { border-color:#10b981; color:#10b981; }
     .pill.failed { border-color:#f43f5e; color:#f43f5e; }
@@ -76,10 +76,16 @@
             <strong>Control Plane</strong>
           </div>
           <div class="chips">
-            <button class="btn c-cyan" onclick="runSuite('smoke')">▶ Smoke & Regras</button>
-            <button class="btn c-violet" onclick="runSuite('contract')">▶ API & Contratos</button>
-            <button class="btn c-emerald" onclick="exportPortfolio()">⬇ Exportar Evidências</button>
-            <a class="btn" href="http://127.0.0.1:4101" target="_blank" style="text-decoration:none">↗ Abrir Sandbox Web</a>
+            <button class="btn c-cyan" onclick="runSuite('smoke')">▶ Smoke</button>
+            <button class="btn c-violet" onclick="runSuite('supertest')">▶ API Supertest+Zod</button>
+            <button class="btn c-violet" onclick="runSuite('newman')">▶ Postman/Newman</button>
+            <button class="btn c-amber" onclick="runSuite('bdd')">▶ BDD/Gherkin</button>
+            <button class="btn c-cyan" onclick="runSuite('pwweb')">▶ Playwright Web</button>
+            <button class="btn c-cyan" onclick="runSuite('pwmobile')">▶ Mobile (Pixel 7)</button>
+            <button class="btn c-emerald" onclick="runSuite('cypress')">▶ Cypress E2E</button>
+            <button class="btn c-emerald" onclick="exportPortfolio()">⬇ Exportar</button>
+            <a class="btn c-cyan" id="pw-report-link" href="/playwright-report/" target="_blank">↗ Relatório Playwright</a>
+            <a class="btn" href="http://127.0.0.1:4101" target="_blank">↗ Sandbox</a>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
@@ -105,14 +111,14 @@
           <button class="btn" style="height:28px;font-size:11px" onclick="clearLog()">Limpar</button>
         </div>
         <div class="pad">
-          <div id="terminal" class="terminal">Pronto. Selecione uma suíte no topo para iniciar a validação controlada em localhost...</div>
+          <div id="terminal" class="terminal">Pronto. Selecione uma suíte no topo ou clique em uma execução do Histórico para inspecionar o log...</div>
           <div id="export-feedback" class="muted" style="margin-top:10px"></div>
         </div>
       </div>
 
       <div class="panel">
         <div class="hdr" style="padding:14px 18px">
-          <strong class="mono" style="font-size:12.5px">CHAOS MODE · INJETOR DE BUGS (PARA TESTAR RCA)</strong>
+          <strong class="mono" style="font-size:12.5px">CHAOS MODE · INJETOR DE DEFEITOS (PARA TESTAR RCA)</strong>
           <button class="btn c-rose" style="height:28px;font-size:11px" onclick="resetSandbox()">Resetar Sandbox</button>
         </div>
         <div class="pad">
@@ -125,12 +131,41 @@
             <input type="checkbox" style="width:auto" id="ch-contractBreak" onchange="toggleChaos('contractBreak', this.checked)" />
           </div>
           <div class="toggle-row">
-            <div><strong>Slow API (Latência 1800ms)</strong><div class="muted">Estoura SLA de 1200ms em GET /api/products</div></div>
+            <div><strong>Slow API (Latência 1800ms)</strong><div class="muted">Ultrapassa SLA de 1200ms em GET /api/products</div></div>
             <input type="checkbox" style="width:auto" id="ch-slowApi" onchange="toggleChaos('slowApi', this.checked)" />
           </div>
           <div class="toggle-row">
             <div><strong>Auth Flake (HTTP 500)</strong><div class="muted">Simula queda no serviço de autenticação</div></div>
             <input type="checkbox" style="width:auto" id="ch-authFlake" onchange="toggleChaos('authFlake', this.checked)" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="hdr" style="padding:14px 18px">
+        <strong class="mono" style="font-size:12.5px">AI-FIRST QA STUDIO · GHERKIN, MOCKS & PRÉ-RCA (100% LOCAL)</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn c-amber" style="height:30px;font-size:11.5px" onclick="runAiStudio('gherkin')">✦ Gerar Gherkin</button>
+          <button class="btn c-violet" style="height:30px;font-size:11.5px" onclick="runAiStudio('mock')">✦ Gerar Mocks JSON</button>
+          <button class="btn c-rose" style="height:30px;font-size:11.5px" onclick="runAiStudio('rca')">✦ Diagnosticar Log (Pré-RCA)</button>
+        </div>
+      </div>
+      <div class="pad" style="display:grid;grid-template-columns:1fr 1.2fr;gap:14px">
+        <div>
+          <div class="field">
+            <label>User Story / Endpoint / Trecho de Log (ou escolha um log falho abaixo)</label>
+            <textarea id="ai-input" style="min-height:110px" placeholder="Ex.: Como cliente autenticado quero aplicar o cupom QA10 no checkout para obter 10% de desconto..."></textarea>
+          </div>
+          <div class="field">
+            <label>Ou analisar diretamente um log do Evidence Vault (Pré-RCA)</label>
+            <select id="ai-log-select"><option value="">-- Usar texto manual acima --</option></select>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label>Saída Estruturada AI-First (pronta para copiar ou arquivar)</label>
+            <pre id="ai-output" class="terminal" style="height:190px;margin:0">Escolha uma ação no topo (Gherkin, Mocks JSON ou Pré-RCA) para gerar artefatos de QA...</pre>
           </div>
         </div>
       </div>
@@ -163,7 +198,7 @@
 
       <div class="panel">
         <div class="hdr" style="padding:14px 18px">
-          <strong class="mono" style="font-size:12.5px">HISTÓRICO AUDITÁVEL (EVIDENCE VAULT)</strong>
+          <strong class="mono" style="font-size:12.5px">HISTÓRICO AUDITÁVEL (CLIQUE PARA INSPECIONAR LOG)</strong>
         </div>
         <div id="runs-list" style="max-height:390px;overflow:auto"></div>
       </div>
@@ -185,12 +220,37 @@
       t.scrollTop = t.scrollHeight;
     }
 
+    async function inspectLog(logPath) {
+      const filename = String(logPath || '').split('/').pop();
+      if (!filename) return;
+      const res = await fetch('/api/logs/' + encodeURIComponent(filename));
+      const data = await res.json();
+      clearLog();
+      if (data.ok) {
+        appendLog('=== INSPEÇÃO DO EVIDENCE VAULT: ' + data.filename + ' ===\n' + data.content);
+      } else {
+        appendLog('[ERR] ' + (data.error || 'Falha ao abrir log.'));
+      }
+    }
+
+    async function runAiStudio(mode) {
+      const logFile = mode === 'rca' ? $('ai-log-select').value : '';
+      const res = await fetch('/api/ai-studio/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode, input: $('ai-input').value, logFile })
+      });
+      const data = await res.json();
+      $('ai-output').textContent = data.ok ? data.output : ('Erro: ' + data.error);
+    }
+
     async function refreshOverview() {
       const res = await fetch('/api/overview');
       const data = await res.json();
       const ok = Boolean(data.sandbox?.ok);
       $('sb-pill').textContent = ok ? '● Sandbox: ONLINE (4101)' : '● Sandbox: OFFLINE';
       $('sb-pill').style.borderColor = ok ? '#10b981' : '#f43f5e';
+      $('pw-report-link').style.opacity = data.hasPwReport ? '1' : '0.5';
 
       $('k-total').textContent = data.metrics.totalRuns;
       $('k-rate').textContent = data.metrics.passRate + '%';
@@ -203,34 +263,48 @@
         if (el) el.checked = Boolean(ch[k]);
       });
 
-      $('runs-list').innerHTML = (data.runs || []).length
-        ? data.runs.map((r) => \`
-            <div class="list-item">
+      const runs = data.runs || [];
+      $('runs-list').innerHTML = runs.length
+        ? runs.map((r) => `
+            <div class="list-item" onclick="inspectLog('${r.logPath}')">
               <div>
-                <div class="mono" style="font-weight:600">\${r.id} · \${r.suiteLabel}</div>
-                <div class="muted">\${new Date(r.executedAt).toLocaleString('pt-BR')} · \${r.durationMs}ms · \${r.logPath}</div>
+                <div class="mono" style="font-weight:600">${r.id} · ${r.suiteLabel}</div>
+                <div class="muted">${new Date(r.executedAt).toLocaleString('pt-BR')} · ${r.durationMs}ms · ${r.logPath}</div>
               </div>
-              <span class="pill \${r.status}">\${r.status.toUpperCase()}</span>
+              <span class="pill ${r.status}">${r.status.toUpperCase()}</span>
             </div>
-          \`).join('')
+          `).join('')
         : '<div class="pad muted">Nenhuma execução registrada ainda.</div>';
+
+      const prevSel = $('ai-log-select').value;
+      $('ai-log-select').innerHTML = '<option value="">-- Usar texto manual acima --</option>' +
+        runs.map((r) => {
+          const fname = String(r.logPath || '').split('/').pop();
+          return `<option value="${fname}">[${r.status.toUpperCase()}] ${r.id} · ${r.suiteLabel}</option>`;
+        }).join('');
+      if (prevSel) $('ai-log-select').value = prevSel;
     }
 
     function runSuite(id) {
       clearLog();
       appendLog('[UI] Conectando stream SSE para suíte: ' + id + '...');
       const es = new EventSource('/api/run/' + id);
+      let finished = false;
       es.onmessage = (ev) => {
         const msg = JSON.parse(ev.data);
         appendLog('[' + msg.stream + '] ' + msg.text);
       };
       es.addEventListener('done', (ev) => {
+        finished = true;
         const rec = JSON.parse(ev.data);
         appendLog('\n=== FINALIZADO: ' + rec.status.toUpperCase() + ' (' + rec.durationMs + 'ms) · Log salvo em ' + rec.logPath + ' ===');
         es.close();
         refreshOverview();
       });
-      es.onerror = () => { es.close(); };
+      es.onerror = () => {
+        if (!finished) appendLog('[ERR] Conexão SSE interrompida.');
+        es.close();
+      };
     }
 
     async function toggleChaos(key, val) {

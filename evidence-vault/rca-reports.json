@@ -1,0 +1,28 @@
+[
+  {
+    "id": "RCA-135830",
+    "title": "Sessão Exploratória Sem Título",
+    "type": "Exploratório",
+    "severity": "Alta",
+    "outcome": "Fail",
+    "steps": "",
+    "expected": "",
+    "actual": "",
+    "rootCause": "",
+    "correctiveAction": "",
+    "createdAt": "2026-12-12T01:15:35.830Z"
+  },
+  {
+    "id": "RCA-085832",
+    "title": "Sessão Exploratória Sem Título",
+    "type": "Exploratório",
+    "severity": "Alta",
+    "outcome": "Fail",
+    "steps": "",
+    "expected": "",
+    "actual": "",
+    "rootCause": "",
+    "correctiveAction": "",
+    "createdAt": "2026-12-12T01:14:45.832Z"
+  }
+]

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "RUN-1797041153958-0C04",
+    "suiteId": "newman",
+    "suiteLabel": "Postman / Newman",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 6921,
+    "logPath": "evidence-vault/logs/RUN-1797041153958-0C04.log",
+    "executedAt": "2026-12-12T02:06:00.885Z"
+  },
+  {
+    "id": "RUN-1797041142035-DDAC",
+    "suiteId": "supertest",
+    "suiteLabel": "API Supertest + Zod",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 5158,
+    "logPath": "evidence-vault/logs/RUN-1797041142035-DDAC.log",
+    "executedAt": "2026-12-12T02:05:47.196Z"
+  },
+  {
+    "id": "RUN-1797041137022-5135",
+    "suiteId": "smoke",
+    "suiteLabel": "Smoke & Regras",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 1376,
+    "logPath": "evidence-vault/logs/RUN-1797041137022-5135.log",
+    "executedAt": "2026-12-12T02:05:38.402Z"
+  },
+  {
+    "id": "RUN-1797039607946-5CDD",
+    "suiteId": "cypress",
+    "suiteLabel": "Cypress E2E",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 33631,
+    "logPath": "evidence-vault/logs/RUN-1797039607946-5CDD.log",
+    "executedAt": "2026-12-12T01:40:41.580Z"
+  },
+  {
+    "id": "RUN-1797039591129-8EBA",
+    "suiteId": "pwmobile",
+    "suiteLabel": "Playwright Mobile (Pixel 7)",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 7146,
+    "logPath": "evidence-vault/logs/RUN-1797039591129-8EBA.log",
+    "executedAt": "2026-12-12T01:39:58.277Z"
+  },
+  {
+    "id": "RUN-1797039567183-FC05",
+    "suiteId": "pwweb",
+    "suiteLabel": "Playwright Web (POM)",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 8791,
+    "logPath": "evidence-vault/logs/RUN-1797039567183-FC05.log",
+    "executedAt": "2026-12-12T01:39:35.977Z"
+  },
+  {
+    "id": "RUN-1797039528750-AD56",
+    "suiteId": "bdd",
+    "suiteLabel": "BDD / Gherkin",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 3411,
+    "logPath": "evidence-vault/logs/RUN-1797039528750-AD56.log",
+    "executedAt": "2026-12-12T01:38:52.164Z"
+  },
+  {
+    "id": "RUN-1797039508793-13E7",
+    "suiteId": "newman",
+    "suiteLabel": "Postman / Newman",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 6174,
+    "logPath": "evidence-vault/logs/RUN-1797039508793-13E7.log",
+    "executedAt": "2026-12-12T01:38:34.971Z"
+  },
+  {
+    "id": "RUN-1797039494622-3A2D",
+    "suiteId": "supertest",
+    "suiteLabel": "API Supertest + Zod",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 5225,
+    "logPath": "evidence-vault/logs/RUN-1797039494622-3A2D.log",
+    "executedAt": "2026-12-12T01:38:19.851Z"
+  },
+  {
+    "id": "RUN-1797039135821-B162",
+    "suiteId": "smoke",
+    "suiteLabel": "Smoke & Regras de Negócio",
+    "status": "failed",
+    "exitCode": 1,
+    "durationMs": 3920,
+    "logPath": "evidence-vault/logs/RUN-1797039135821-B162.log",
+    "executedAt": "2026-12-12T01:32:19.744Z"
+  },
+  {
+    "id": "RUN-1797039088037-69F4",
+    "suiteId": "smoke",
+    "suiteLabel": "Smoke & Regras de Negócio",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 373,
+    "logPath": "evidence-vault/logs/RUN-1797039088037-69F4.log",
+    "executedAt": "2026-12-12T01:31:28.414Z"
+  },
+  {
+    "id": "RUN-1797038121096-F201",
+    "suiteId": "contract",
+    "suiteLabel": "API REST & Contratos (SLA)",
+    "status": "failed",
+    "exitCode": 1,
+    "durationMs": 5699,
+    "logPath": "evidence-vault/logs/RUN-1797038121096-F201.log",
+    "executedAt": "2026-12-12T01:15:26.798Z"
+  },
+  {
+    "id": "RUN-1797038111434-2D85",
+    "suiteId": "smoke",
+    "suiteLabel": "Smoke & Regras de Negócio",
+    "status": "failed",
+    "exitCode": 1,
+    "durationMs": 3899,
+    "logPath": "evidence-vault/logs/RUN-1797038111434-2D85.log",
+    "executedAt": "2026-12-12T01:15:15.337Z"
+  },
+  {
+    "id": "RUN-1797038072237-55B0",
+    "suiteId": "contract",
+    "suiteLabel": "API REST & Contratos (SLA)",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 311,
+    "logPath": "evidence-vault/logs/RUN-1797038072237-55B0.log",
+    "executedAt": "2026-12-12T01:14:32.551Z"
+  },
+  {
+    "id": "RUN-1797038067241-F1D1",
+    "suiteId": "smoke",
+    "suiteLabel": "Smoke & Regras de Negócio",
+    "status": "passed",
+    "exitCode": 0,
+    "durationMs": 459,
+    "logPath": "evidence-vault/logs/RUN-1797038067241-F1D1.log",
+    "executedAt": "2026-12-12T01:14:27.704Z"
+  }
+]
