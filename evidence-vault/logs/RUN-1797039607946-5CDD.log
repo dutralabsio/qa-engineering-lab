@@ -1,0 +1,44 @@
+[SYS] Iniciando Cypress E2E (RUN-1797039607946-5CDD) contra http://127.0.0.1:4101
+[OUT] > qa-engineering-lab@1.1.0 test:cypress
+[OUT] > npx cypress run --spec tests/cypress/e2e/sandbox.cy.ts
+[OUT] It looks like this is your first time using Cypress: 16.5.1
+[OUT] [33m❯[39m  Verifying Cypress can run C:\Users\dutralabsio\AppData\Local\Cypress\Cache\16.5.1\Cypress
+[OUT] [32m✔[39m  Verified Cypress!       C:\Users\dutralabsio\AppData\Local\Cypress\Cache\16.5.1\Cypress
+[OUT] Opening Cypress...
+[OUT] ================================================================================
+[OUT]   (Run Starting)
+[OUT]   ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+[OUT]   │ Cypress:        16.5.1                                                                         │
+[OUT]   │ Browser:        Electron 150 (headless) (deprecated)                                           │
+[OUT]   │ Node Version:   v24.21.0 (C:\Program Files\nodejs\node.exe)                                    │
+[OUT]   │ Specs:          1 found (sandbox.cy.ts)                                                        │
+[OUT]   │ Searched:       C:\Users\dutralabsio\Projetos\qa-engineering-lab\tests\cypress\e2e\sandbox.cy. │
+[OUT]   │                 ts                                                                             │
+[OUT]   └────────────────────────────────────────────────────────────────────────────────────────────────┘
+[OUT] Warning: The Electron browser is deprecated as a test browser and will be removed in a future version of Cypress.
+[OUT] Switch to Chrome or another installed browser to avoid a breaking change when you upgrade.
+[OUT] Read more about supported browsers: [REDACTED_EXTERNAL_URL]
+[OUT] ────────────────────────────────────────────────────────────────────────────────────────────────────
+[OUT]   Running:  sandbox.cy.ts                                                                   (1 of 1)
+[OUT]   PulseCommerce Cypress E2E · Intercept & Fluxo Crítico
+[OUT]     √ intercepta POST /api/orders e valida desconto QA10 no browser (1505ms)
+[OUT]   1 passing (2s)
+[OUT]   (Results)
+[OUT]   ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+[OUT]   │ Tests:        1                                                                                │
+[OUT]   │ Passing:      1                                                                                │
+[OUT]   │ Failing:      0                                                                                │
+[OUT]   │ Pending:      0                                                                                │
+[OUT]   │ Skipped:      0                                                                                │
+[OUT]   │ Screenshots:  0                                                                                │
+[OUT]   │ Video:        false                                                                            │
+[OUT]   │ Duration:     1 second                                                                         │
+[OUT]   │ Spec Ran:     sandbox.cy.ts                                                                    │
+[OUT]   └────────────────────────────────────────────────────────────────────────────────────────────────┘
+[OUT] ================================================================================
+[OUT]   (Run Finished)
+[OUT]        Spec                                              Tests  Passing  Failing  Pending  Skipped  
+[OUT]   ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+[OUT]   │ √  sandbox.cy.ts                            00:01        1        1        -        -        - │
+[OUT]   └────────────────────────────────────────────────────────────────────────────────────────────────┘
+[OUT]     √  All specs passed!                        00:01        1        1        -        -        -  

@@ -1,0 +1,14 @@
+[SYS] Iniciando Smoke & Regras de Negócio (RUN-1797038067241-F1D1) contra http://127.0.0.1:4101
+[OUT] ✔ @smoke 01 - Healthcheck e UI do Sandbox respondem HTTP 200 (63.4632ms)
+[OUT] ✔ @functional 02 - Login rejeita credenciais inválidas com HTTP 401 (11.155ms)
+[OUT] ✔ @smoke 03 - Login válido retorna Bearer [REDACTED_TOKEN] e perfil qa_pleno (7.7103ms)
+[OUT] ✔ @regression 04 - Criação de pedido com cupom QA10 aplica exatamente 10% de desconto (5.7991ms)
+[OUT] ✔ @integration 05 - Transição de status do pedido (created -> paid) (4.6485ms)
+[OUT] ℹ tests 5
+[OUT] ℹ suites 0
+[OUT] ℹ pass 5
+[OUT] ℹ fail 0
+[OUT] ℹ cancelled 0
+[OUT] ℹ skipped 0
+[OUT] ℹ todo 0
+[OUT] ℹ duration_ms 327.1589

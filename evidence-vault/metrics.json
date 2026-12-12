@@ -1,0 +1,9 @@
+{
+  "totalRuns": 12,
+  "passedRuns": 9,
+  "failedRuns": 3,
+  "passRate": 75,
+  "avgDurationMs": 6587,
+  "rcaCount": 2,
+  "updatedAt": "2026-12-12T01:45:34.376Z"
+}

@@ -1,0 +1,15 @@
+[SYS] Iniciando API Supertest + Zod (RUN-1797039494622-3A2D) contra http://127.0.0.1:4101
+[OUT] > qa-engineering-lab@1.1.0 test:api:supertest
+[OUT] > npx tsx --test tests/api/orders.contract.test.ts
+[OUT] ✔ @api @contract GET /api/products cumpre o schema Zod completo (64.6616ms)
+[OUT] ✔ @api @auth POST /api/auth/login devolve Bearer [REDACTED_TOKEN] válido (20.2609ms)
+[OUT] ✔ @api @contract POST /api/orders valida contrato Zod e regra de desconto QA10 (10.6521ms)
+[OUT] ✔ @api @negative PATCH /api/orders/:id/status rejeita estado inválido com HTTP 422 (10.6656ms)
+[OUT] ℹ tests 4
+[OUT] ℹ suites 0
+[OUT] ℹ pass 4
+[OUT] ℹ fail 0
+[OUT] ℹ cancelled 0
+[OUT] ℹ skipped 0
+[OUT] ℹ todo 0
+[OUT] ℹ duration_ms 1488.9902

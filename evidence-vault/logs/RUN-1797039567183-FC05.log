@@ -1,0 +1,8 @@
+[SYS] Iniciando Playwright Web (POM) (RUN-1797039567183-FC05) contra http://127.0.0.1:4101
+[OUT] > qa-engineering-lab@1.1.0 test:pw:web
+[OUT] > npx playwright test --project=desktop-chromium
+[OUT] Running 3 tests using 1 worker
+[OUT]   ✓  1 [desktop-chromium] › tests\playwright\e2e\checkout.spec.ts:5:3 › PulseCommerce E2E · Web & Mobile @e2e @regression › @smoke bloqueia criação de pedido sem autenticação prévia (1.2s)
+[OUT]   ✓  2 [desktop-chromium] › tests\playwright\e2e\checkout.spec.ts:14:3 › PulseCommerce E2E · Web & Mobile @e2e @regression › @e2e realiza login, aplica cupão QA10 e confirma pagamento (853ms)
+[OUT]   ✓  3 [desktop-chromium] › tests\playwright\e2e\checkout.spec.ts:34:3 › PulseCommerce E2E · Web & Mobile @e2e @regression › @regression rejeita credenciais inválidas com feedback visual (419ms)
+[OUT]   3 passed (4.8s)

@@ -1,0 +1,14 @@
+[SYS] Iniciando BDD / Gherkin (RUN-1797039528750-AD56) contra http://127.0.0.1:4101
+[OUT] > qa-engineering-lab@1.1.0 test:bdd
+[OUT] > npx tsx tests/bdd/run-bdd.ts
+[OUT] Funcionalidade: Checkout e Políticas de Desconto no PulseCommerce Sandbox
+[OUT]   Cenário: Aplicar cupão QA10 num pedido autenticado
+[OUT]     [PASS] Dado que o utilizador se autentica com "qa.pleno@lab.local" e "Qa@2026!"
+[OUT]     [PASS] Quando cria um pedido para "Cliente BDD" do produto "PRD-01" com quantidade 1 e cupão "QA10"
+[OUT]     [PASS] Então o código HTTP da resposta deve ser 201
+[OUT]     [PASS] E o total final do pedido deve ser 1620
+[OUT]   Cenário: Impedir criação de pedido sem autenticação
+[OUT]     [PASS] Dado que o utilizador não possui token de sessão
+[OUT]     [PASS] Quando cria um pedido para "Visitante BDD" do produto "PRD-03" com quantidade 1 e cupão ""
+[OUT]     [PASS] Então o código HTTP da resposta deve ser 401
+[OUT] Resumo BDD/Gherkin: 7 passos aprovados, 0 falhos.

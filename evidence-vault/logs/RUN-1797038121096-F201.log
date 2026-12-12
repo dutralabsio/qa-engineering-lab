@@ -1,0 +1,42 @@
+[SYS] Iniciando API REST & Contratos (SLA) (RUN-1797038121096-F201) contra http://127.0.0.1:4101
+[OUT] ✖ @contract 01 - GET /api/products cumpre schema obrigatório e SLA < 1200ms (1864.0693ms)
+[OUT] ✔ @contract 02 - POST /api/orders sem token retorna HTTP 401 com código UNAUTHORIZED (1827.7347ms)
+[OUT] ✖ @contract 03 - POST /api/orders com payload inválido retorna HTTP 422 (1810.1853ms)
+[OUT] ℹ tests 3
+[OUT] ℹ suites 0
+[OUT] ℹ pass 1
+[OUT] ℹ fail 2
+[OUT] ℹ cancelled 0
+[OUT] ℹ skipped 0
+[OUT] ℹ todo 0
+[OUT] ℹ duration_ms 5621.5676
+[OUT] ✖ failing tests:
+[OUT] test at tests\smoke\contract.test.mjs:7:1
+[OUT] ✖ @contract 01 - GET /api/products cumpre schema obrigatório e SLA < 1200ms (1864.0693ms)
+[OUT]   AssertionError [ERR_ASSERTION]: SLA violado: resposta levou 1863ms (limite 1200ms)
+[OUT]       at TestContext.<anonymous> (file:///C:/Users/dutralabsio/Projetos/qa-engineering-lab/tests/smoke/contract.test.mjs:12:10)
+[OUT]       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[OUT]       at async Test.run (node:internal/test_runner/test:1409:7)
+[OUT]       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+[OUT]     generatedMessage: false,
+[OUT]     code: 'ERR_ASSERTION',
+[OUT]     actual: false,
+[OUT]     expected: true,
+[OUT]     operator: '==',
+[OUT]     diff: 'simple'
+[OUT]   }
+[OUT] test at tests\smoke\contract.test.mjs:36:1
+[OUT] ✖ @contract 03 - POST /api/orders com payload inválido retorna HTTP 422 (1810.1853ms)
+[OUT]   AssertionError [ERR_ASSERTION]: Pré-requisito de login falhou
+[OUT]   500 !== 200
+[OUT]       at TestContext.<anonymous> (file:///C:/Users/dutralabsio/Projetos/qa-engineering-lab/tests/smoke/contract.test.mjs:42:10)
+[OUT]       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[OUT]       at async Test.run (node:internal/test_runner/test:1409:7)
+[OUT]       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+[OUT]     generatedMessage: false,
+[OUT]     code: 'ERR_ASSERTION',
+[OUT]     actual: 500,
+[OUT]     expected: 200,
+[OUT]     operator: 'strictEqual',
+[OUT]     diff: 'simple'
+[OUT]   }

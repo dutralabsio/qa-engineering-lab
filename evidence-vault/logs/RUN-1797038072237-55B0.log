@@ -1,0 +1,12 @@
+[SYS] Iniciando API REST & Contratos (SLA) (RUN-1797038072237-55B0) contra http://127.0.0.1:4101
+[OUT] ✔ @contract 01 - GET /api/products cumpre schema obrigatório e SLA < 1200ms (59.5649ms)
+[OUT] ✔ @contract 02 - POST /api/orders sem token retorna HTTP 401 com código UNAUTHORIZED (10.7447ms)
+[OUT] ✔ @contract 03 - POST /api/orders com payload inválido retorna HTTP 422 (10.8764ms)
+[OUT] ℹ tests 3
+[OUT] ℹ suites 0
+[OUT] ℹ pass 3
+[OUT] ℹ fail 0
+[OUT] ℹ cancelled 0
+[OUT] ℹ skipped 0
+[OUT] ℹ todo 0
+[OUT] ℹ duration_ms 230.4581
