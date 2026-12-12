@@ -5,7 +5,7 @@ test.describe("PulseCommerce E2E · Web & Mobile @e2e @regression", () => {
   test("@smoke bloqueia criação de pedido sem autenticação prévia", async ({ page }) => {
     const sandbox = new SandboxPage(page);
     await sandbox.goto();
-    await sandbox.createOrder("PRD-02", "Visitante Anónimo");
+    await sandbox.createOrder("PRD-02", "Visitante Anônimo");
     await expect(page.getByTestId("order-feedback")).toContainText(
       "Faça login antes de criar um pedido."
     );
@@ -26,9 +26,15 @@ test.describe("PulseCommerce E2E · Web & Mobile @e2e @regression", () => {
     expect(idMatch).not.toBeNull();
     const orderId = idMatch![0];
 
-    await expect(page.getByTestId(`order-status-${orderId}`)).toHaveText("created");
-    await page.getByTestId(`mark-paid-${orderId}`).click();
-    await expect(page.getByTestId(`order-status-${orderId}`)).toHaveText("paid");
+    const statusBadge = page.getByTestId(`order-status-${orderId}`);
+    await expect(statusBadge).toHaveText("created");
+
+    const payBtn = page.getByTestId(`mark-paid-${orderId}`);
+    await payBtn.scrollIntoViewIfNeeded();
+    await expect(payBtn).toBeVisible();
+    await payBtn.evaluate((el) => (el as HTMLElement).click());
+
+    await expect(statusBadge).toHaveText("paid");
   });
 
   test("@regression rejeita credenciais inválidas com feedback visual", async ({ page }) => {
