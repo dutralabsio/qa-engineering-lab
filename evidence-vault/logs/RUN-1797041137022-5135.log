@@ -1,0 +1,16 @@
+[SYS] Iniciando Smoke & Regras (RUN-1797041137022-5135) contra http://127.0.0.1:4101
+[OUT] > qa-engineering-lab@1.1.0 test:smoke
+[OUT] > node --test tests/smoke/baseline.test.mjs
+[OUT] ✔ @smoke 01 - Healthcheck e UI do Sandbox respondem HTTP 200 (92.5169ms)
+[OUT] ✔ @functional 02 - Login rejeita credenciais inválidas com HTTP 401 (20.2294ms)
+[OUT] ✔ @smoke 03 - Login válido retorna Bearer [REDACTED_TOKEN] e perfil qa_pleno (7.6301ms)
+[OUT] ✔ @regression 04 - Criação de pedido com cupom QA10 aplica exatamente 10% de desconto (11.0553ms)
+[OUT] ✔ @integration 05 - Transição de status do pedido (created -> paid) (8.9192ms)
+[OUT] ℹ tests 5
+[OUT] ℹ suites 0
+[OUT] ℹ pass 5
+[OUT] ℹ fail 0
+[OUT] ℹ cancelled 0
+[OUT] ℹ skipped 0
+[OUT] ℹ todo 0
+[OUT] ℹ duration_ms 379.3165

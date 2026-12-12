@@ -5,6 +5,11 @@ import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { assertLocalSafeUrl, sanitizeEvidenceText } from "../security/urlGuard.mjs";
+import {
+  generateGherkinFromStory,
+  generateMockDataFromSchema,
+  analyzeLogForRca
+} from "../ai-qa-toolkit/studioEngine.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -24,6 +29,17 @@ const SUITES = {
   pwweb: { id: "pwweb", label: "Playwright Web (POM)", cmd: "npm run test:pw:web" },
   pwmobile: { id: "pwmobile", label: "Playwright Mobile (Pixel 7)", cmd: "npm run test:pw:mobile" },
   cypress: { id: "cypress", label: "Cypress E2E", cmd: "npm run test:cypress" }
+};
+
+const MIME_MAP = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".zip": "application/zip"
 };
 
 function readJsonArray(filePath) {
@@ -80,6 +96,48 @@ const server = http.createServer(async (req, res) => {
     return res.end(html);
   }
 
+  if (req.method === "GET" && (p === "/playwright-report" || p.startsWith("/playwright-report/"))) {
+    const reportBase = path.join(VAULT, "playwright-report");
+    const rel = p.replace(/^\/playwright-report\/?/, "") || "index.html";
+    const target = path.resolve(reportBase, rel);
+    if (!target.startsWith(reportBase) || !fs.existsSync(target) || fs.statSync(target).isDirectory()) {
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      return res.end("Relatório Playwright ainda não gerado. Execute Playwright Web ou Mobile primeiro.");
+    }
+    const ext = path.extname(target).toLowerCase();
+    res.writeHead(200, { "Content-Type": MIME_MAP[ext] || "application/octet-stream" });
+    return fs.createReadStream(target).pipe(res);
+  }
+
+  const logMatch = p.match(/^\/api\/logs\/([A-Za-z0-9_.-]+\.log)$/);
+  if (req.method === "GET" && logMatch) {
+    const target = path.join(VAULT, "logs", logMatch[1]);
+    if (!fs.existsSync(target)) return sendJson(res, 404, { ok: false, error: "Log não encontrado" });
+    const content = sanitizeEvidenceText(fs.readFileSync(target, "utf8"));
+    return sendJson(res, 200, { ok: true, filename: logMatch[1], content });
+  }
+
+  if (req.method === "POST" && p === "/api/ai-studio/generate") {
+    const body = await readBody(req);
+    const mode = String(body.mode || "gherkin");
+    let output = "";
+    if (mode === "gherkin") {
+      output = generateGherkinFromStory(body.input);
+    } else if (mode === "mock") {
+      output = generateMockDataFromSchema(body.input);
+    } else if (mode === "rca") {
+      let logText = String(body.input || "");
+      if (body.logFile && /^[A-Za-z0-9_.-]+\.log$/.test(String(body.logFile))) {
+        const logPath = path.join(VAULT, "logs", String(body.logFile));
+        if (fs.existsSync(logPath)) logText = fs.readFileSync(logPath, "utf8");
+      }
+      output = analyzeLogForRca(logText);
+    } else {
+      return sendJson(res, 400, { ok: false, error: "Modo inválido" });
+    }
+    return sendJson(res, 200, { ok: true, mode, output });
+  }
+
   if (req.method === "GET" && p === "/api/overview") {
     let sandbox = { ok: false, chaos: {} };
     try {
@@ -90,12 +148,14 @@ const server = http.createServer(async (req, res) => {
     }
     const runs = readJsonArray(RUNS_FILE);
     const rcas = readJsonArray(RCA_FILE);
+    const hasPwReport = fs.existsSync(path.join(VAULT, "playwright-report", "index.html"));
     return sendJson(res, 200, {
       ok: true,
       sandboxUrl: SANDBOX_URL,
+      hasPwReport,
       sandbox,
       metrics: buildMetrics(runs, rcas),
-      runs: runs.slice(0, 20),
+      runs: runs.slice(0, 25),
       rcas: rcas.slice(0, 20)
     });
   }
@@ -132,6 +192,7 @@ const server = http.createServer(async (req, res) => {
 
     const pushLine = (stream, text) => {
       const clean = sanitizeEvidenceText(text);
+      if (!clean.trim()) return;
       lines.push(`[${stream}] ${clean}`);
       res.write(`data: ${JSON.stringify({ type: "log", stream, text: clean })}\n\n`);
     };
@@ -141,7 +202,7 @@ const server = http.createServer(async (req, res) => {
     const child = spawn(suite.cmd, {
       cwd: ROOT,
       shell: true,
-      env: { ...process.env, SANDBOX_URL }
+      env: { ...process.env, SANDBOX_URL, NO_COLOR: "1" }
     });
 
     child.stdout.on("data", (buf) => {
@@ -256,7 +317,7 @@ const server = http.createServer(async (req, res) => {
       `| RCAs & Sessões Exploratórias Documentadas | ${metrics.rcaCount} |`,
       ``,
       `## Últimas Execuções Automatizadas`,
-      ...runs.slice(0, 10).map(
+      ...runs.slice(0, 15).map(
         (r) => `- **${r.id}** · ${r.suiteLabel} · \`${r.status.toUpperCase()}\` · ${r.durationMs}ms · Log: \`${r.logPath}\``
       ),
       ``,
