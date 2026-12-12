@@ -1,0 +1,111 @@
+name: QA Engineering Pipeline (CI/CD & Audit Report)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "qa-pages"
+  cancel-in-progress: true
+
+jobs:
+  qa-quality-gate:
+    name: Full QA Gate (Smoke, API, BDD, Playwright Web/Mobile & Cypress)
+    runs-on: ubuntu-latest
+    env:
+      SANDBOX_URL: http://127.0.0.1:4101
+      NO_COLOR: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium & OS deps
+        run: npx playwright install --with-deps chromium
+
+      - name: Start isolated PulseCommerce QA Sandbox
+        run: |
+          node sandbox-app/server.mjs &
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:4101/api/health > /dev/null; then
+              echo "Sandbox online!"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Sandbox failed to start"
+          exit 1
+
+      - name: 1. Smoke & Business Rules
+        run: npm run test:smoke
+
+      - name: 2. API REST Contracts & SLA
+        run: npm run test:api:contract
+
+      - name: 3. API Supertest + Zod Schema Validation
+        run: npm run test:api:supertest
+
+      - name: 4. Postman Collection via Newman
+        run: npm run test:api:newman
+
+      - name: 5. BDD / Gherkin Acceptance Scenarios
+        run: npm run test:bdd
+
+      - name: 6. Playwright E2E Web (Desktop Chromium)
+        run: npm run test:pw:web
+
+      - name: 7. Playwright E2E Mobile (Pixel 7)
+        run: npm run test:pw:mobile
+
+      - name: 8. Cypress E2E (Network Intercept)
+        run: npm run test:cypress
+
+      - name: Build Public Audit Portal (GitHub Pages)
+        if: always()
+        run: npm run build:pages
+
+      - name: Upload Playwright & Audit Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-evidence-bundle
+          path: |
+            pages-dist/
+            evidence-vault/PORTFOLIO_SUMMARY.md
+            evidence-vault/metrics.json
+          retention-days: 14
+
+      - name: Setup GitHub Pages artifact (main branch)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-dist
+
+  deploy-pages:
+    name: Publish QA Report to GitHub Pages
+    needs: qa-quality-gate
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
