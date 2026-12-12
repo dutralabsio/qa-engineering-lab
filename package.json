@@ -15,7 +15,8 @@
                     "test:bdd":  "npx tsx tests/bdd/run-bdd.ts",
                     "test:pw:web":  "npx playwright test --project=desktop-chromium",
                     "test:pw:mobile":  "npx playwright test --project=mobile-pixel",
-                    "test:cypress":  "npx cypress run --spec tests/cypress/e2e/sandbox.cy.ts"
+                    "test:cypress":  "npx cypress run --spec tests/cypress/e2e/sandbox.cy.ts",
+                    "build:pages":  "node scripts/build-pages-portal.mjs"
                 },
     "engines":  {
                     "node":  "\u003e=18.18.0"
